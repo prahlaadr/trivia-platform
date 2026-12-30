@@ -17,6 +17,7 @@ body { width: 1080px; height: 1350px; font: 600 38px/1.2 Karma, serif; }
 .sub { font-weight: 500; font-size: 46px; line-height: 1.35; margin-top: 36px; text-wrap: pretty; }
 .title { position: absolute; left: 92px; right: 92px; top: 78px; height: 136px; font-size: 62px; white-space: pre-line; }
 .art, .layer { position: absolute; left: 0; top: 0; width: 1080px; height: 1000px; }
+.drawing svg { display: block; width: 1080px; height: 1000px; font: 500 28px Karma, serif; fill: var(--plantation); }
 .band { position: absolute; left: 0; top: 1000px; width: 1080px; height: 190px; }
 .foot { position: absolute; left: 92px; right: 92px; top: 1236px; display: flex; justify-content: space-between; }
 .map { position: absolute; left: 334px; top: 226px; width: 654px; height: 734px; }

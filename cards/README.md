@@ -4,7 +4,7 @@ Turns one question into an Instagram set for @raamihoststrivia:
 
 1. `1-question.png`: the question
 2. `2-answer.png`: the answer and one fact
-3. `3-third.png`: a picture on the theme of the answer, as a city study or a collage
+3. `3-third.png`: a picture on the theme of the answer, as a city study, a drawing or a collage
 4. `caption.txt` to paste, and `credits.txt` to keep
 
 Images are 1080 x 1350. The gold border lines up from slide to slide, so post them in order as one carousel. Nothing here posts to Instagram.
@@ -29,9 +29,11 @@ This repo is public, so question sets stay out of it. The script refuses any fol
 
 ## Writing a set
 
-Copy `example/` and edit `set.json`. `question`, `answer` and `third` are required. `note`, `tags` and `prompt` (the caption's call to action) are optional.
+Copy `example/` and edit `set.json`. `question`, `answer` and `third` are required. `note`, `tags` and `prompt` (the caption's call to action) are optional. `picture_text` is alt text for the third picture; the script ignores it, and it goes in the Notion row's `Picture text`.
 
 **City study** (`"form": "study"`): `map` is an SVG that fills a 654 x 734 space. Color it with the brand variables, such as `var(--plantation)`. `inset`, `key` and `overlay` are optional; `overlay` is an SVG with `viewBox="0 0 1080 1000"` for lines that cross the layout. `source` is required.
+
+**Drawing** (`"form": "drawing"`): `art` is one SVG with `viewBox="0 0 1080 1000"` that fills the card between the title and the border, for charts, scale comparisons and diagrams. `source` is required. The script reports text that is too small for a phone or too close to the edge.
 
 **Collage** (`"form": "collage"`): `pieces` are drawn in order, back to front, in a 1080 x 836 space.
 
@@ -42,11 +44,14 @@ Copy `example/` and edit `set.json`. `question`, `answer` and `third` are requir
 ```
 
 - `duotone` prints a picture in green and cream. `cutout` drops a pale backing; adjust `threshold` (default 175) if it keeps too much or too little. `plain` leaves it alone.
+- `tint` swaps the cream for another brand color, and works on a cutout too. `black` and `white` (defaults 30 and 225) set the darkest and lightest levels, for a faded scan.
+- `outline` adds the cream scissor-cut edge that cutouts have.
+- A piece can be an SVG you drew. Give it the license `Original`.
 - `labels` take `text`, `x`, `y` and an optional `to` point.
 
 ## Image rights
 
-The account promotes a business, so every piece needs a source, a credit and one of these licenses: `CC0`, `Public domain` or `CC BY 4.0`. The script stops without them. CC BY credits are added to the caption.
+The account promotes a business, so every piece needs a source, a credit and one of these licenses: `CC0`, `Public domain`, `CC BY 4.0`, or `Original` for art drawn for the set. The script stops without them. CC BY credits are added to the caption.
 
 Two sources that can be downloaded directly, with CC0 marked per item:
 

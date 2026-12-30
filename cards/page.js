@@ -5,6 +5,13 @@ const el = (cls, text, tag = "div") => {
   if (text) e.textContent = text;
   return e;
 };
+// Curly quotes, and no line breaks inside hyphenated words (word joiners around the hyphen).
+const typeset = (e) => {
+  e.textContent = e.textContent
+    .replace(/(^|[\s(])"/g, "$1\u201c").replace(/"/g, "\u201d").replace(/'/g, "\u2019")
+    .replace(/(\S)-(?=\S)/g, "$1\u2060-\u2060");
+  return e;
+};
 const color = (name) => getComputedStyle(document.documentElement).getPropertyValue(`--${name}`).trim();
 
 // Gold kasavu border. Tiles repeat every 60px, so it runs unbroken from slide to slide.
@@ -42,8 +49,8 @@ function words(set, side) {
   const card = shell(answer, answer ? "" : "Swipe for the answer");
   card.append(el("top", answer ? "The answer" : "Question of the day"));
   const main = el("main"), big = el("big", answer ? set.answer : set.question);
-  main.append(big);
-  if (answer && set.note) main.append(el("sub", set.note));
+  main.append(typeset(big));
+  if (answer && set.note) main.append(typeset(el("sub", set.note)));
   card.append(main);
   return fit(main, big, answer ? 260 : 124, 56);
 }
@@ -82,26 +89,38 @@ async function piece(p) {
   img.src = p.data;
   await img.decode();
   const [cx, cy, cw, ch] = p.crop ?? [0, 0, img.naturalWidth, img.naturalHeight];
-  const c = el(p.treatment === "cutout" ? "cutout" : "", "", "canvas");
+  const c = el(p.treatment === "cutout" || p.outline ? "cutout" : "", "", "canvas");
   c.width = p.w * 2;
   c.height = Math.round((c.width * ch) / cw);
   const g = c.getContext("2d", { willReadFrequently: true });
   g.drawImage(img, cx, cy, cw, ch, 0, 0, c.width, c.height);
   if (p.treatment !== "plain") {
     const d = g.getImageData(0, 0, c.width, c.height), v = d.data;
-    const lo = rgb(color(p.ink ?? "plantation")), hi = rgb(color("cream"));
+    const lo = rgb(color(p.ink ?? "plantation")), hi = rgb(color(p.tint ?? "cream"));
     const edge = p.threshold ?? 175;
     for (let i = 0; i < v.length; i += 4) {
       const l = 0.3 * v[i] + 0.59 * v[i + 1] + 0.11 * v[i + 2];
-      if (p.treatment === "duotone") {
-        const m = Math.min(1, Math.max(0, (l - 30) / 195));
+      if (p.treatment === "duotone" || p.tint) {
+        const m = Math.min(1, Math.max(0, (l - (p.black ?? 30)) / ((p.white ?? 225) - (p.black ?? 30))));
         for (let k = 0; k < 3; k++) v[i + k] = lo[k] + (hi[k] - lo[k]) * m;
-      } else v[i + 3] = 255 * Math.min(1, Math.max(0, (edge + 15 - l) / 30)); // cutout: drop the pale backing
+      }
+      if (p.treatment === "cutout") v[i + 3] = 255 * Math.min(1, Math.max(0, (edge + 15 - l) / 30)); // cutout: drop the pale backing
     }
     g.putImageData(d, 0, 0);
   }
   Object.assign(c.style, { left: p.x + "px", top: p.y + "px", width: p.w + "px", transform: `rotate(${p.rotate ?? 0}deg)` });
   return c;
+}
+
+// One SVG that fills the card between the title and the border.
+function drawing(card, t) {
+  card.insertAdjacentHTML("beforeend", `<div class="art drawing">${t.art}</div>`);
+  const small = [...card.querySelectorAll(".drawing text")].filter((e) => parseFloat(getComputedStyle(e).fontSize) < 22);
+  const wide = [...card.querySelectorAll(".drawing text")].filter((e) => {
+    const b = e.getBoundingClientRect();
+    return b.left < 60 || b.right > 1020 || b.bottom > 1000;
+  });
+  return small.map((e) => `text too small for a phone: "${e.textContent}"`).concat(wide.map((e) => `text too close to the edge: "${e.textContent}"`));
 }
 
 async function collage(card, t) {
@@ -128,7 +147,7 @@ window.draw = async (side, set) => {
   if (side !== "third") return words(set, side);
   const t = set.third, card = shell(false, t.credit);
   const title = el("title big", t.title);
-  card.append(title);
+  card.append(typeset(title));
   const bad = fit(title, title, 62, 40);
-  return bad.concat(await (t.form === "study" ? study : collage)(card, t));
+  return bad.concat(await { study, drawing, collage }[t.form](card, t));
 };
