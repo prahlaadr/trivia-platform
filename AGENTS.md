@@ -16,6 +16,7 @@ quiz engine (upload/parse → present → score) and a bespoke, self-contained
 The repo holds **two separate worlds** — don't confuse them:
 
 - **`web/` — the deployed app.** This is what runs at trivia.pyaarproject.org. Almost all changes happen here. TypeScript/Next.
+- **`cards/`: offline tooling, NOT deployed.** Renders the Instagram question of the day set. See `cards/README.md`.
 - **Root Python files — offline tooling, NOT deployed.** `parser.py`, `generate_pptx.py`, `pyproject.toml`, and the `bank/` `data/` `output/` dirs are standalone scripts (batch parsing, PowerPoint export). The live site does **not** import them. There is an intentional name overlap: `parser.py` (offline CLI) vs `web/src/lib/parser.ts` (the one the site actually uses) — **edit the `.ts` one** for site behavior.
 
 When in doubt: if it affects the website, it's under `web/`.
