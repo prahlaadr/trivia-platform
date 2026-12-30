@@ -1,0 +1,19 @@
+{
+  "question": "Your question goes here, at any length that a person can read on a phone?",
+  "answer": "The answer",
+  "note": "One checked fact that adds to the answer.",
+  "tags": ["example"],
+  "third": {
+    "form": "study",
+    "title": "What the drawing shows,\nin one or two lines",
+    "credit": "Plan: name the source",
+    "source": "Placeholder drawing, not a real place",
+    "map": "map.svg",
+    "inset": { "svg": "inset.svg", "title": "A detail", "text": "What is worth a closer look" },
+    "key": [
+      { "color": "plantation", "label": "Blocks" },
+      { "color": "pacha", "label": "Open space" }
+    ],
+    "scale": { "label": "1,000 feet", "px": 150 }
+  }
+}
